@@ -1,0 +1,28 @@
+name: FEBio shards
+on:
+  push:
+    paths: ['.github/workflows/febio.yml']
+  workflow_dispatch:
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble FEBio
+        run: cat febio.part.0* > /tmp/febio.tar.gz && mkdir -p /tmp/febio && tar xzf /tmp/febio.tar.gz -C /tmp/febio && chmod +x /tmp/febio/febio4 && /tmp/febio/febio4 --version || true
+      - name: Run shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: bash run_shard.sh
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: ignore
