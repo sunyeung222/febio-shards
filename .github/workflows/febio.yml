@@ -1,28 +1,51 @@
-name: FEBio shards
+name: febio-shards
 on:
   push:
-    paths: ['.github/workflows/febio.yml']
+    paths: ["cases/**", ".github/workflows/febio.yml"]
   workflow_dispatch:
 jobs:
-  run:
+  shard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 350
+        case: [pilot_E15_D54, pilot_E25_D572, pilot_E35_D572, pilot_E90_D572]
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble FEBio
-        run: cat febio.part.0* > /tmp/febio.tar.gz && mkdir -p /tmp/febio && tar xzf /tmp/febio.tar.gz -C /tmp/febio && chmod +x /tmp/febio/febio4 && /tmp/febio/febio4 --version || true
-      - name: Run shard
-        env:
-          SHARD: ${{ matrix.shard }}
-        run: bash run_shard.sh
+      - name: Runner specs
+        run: |
+          nproc; free -h; uname -a
+      - name: Install libs
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libgomp1 libstdc++6 libgcc-s1
+      - name: Decode FEBio and case
+        run: |
+          cat febio.part.* | base64 -d > febio.tar.gz
+          echo "67b3c4678ed69b30013284477c0bc7ca82c0a2a11834e87991ee03765721ea31  febio.tar.gz" | sha256sum -c -
+          mkdir febio && tar xzf febio.tar.gz -C febio
+          chmod +x febio/bin/febio4
+          LD_LIBRARY_PATH="$PWD/febio/lib" ldd febio/bin/febio4 || true
+          base64 -d "cases/${{ matrix.case }}.feb.gz.b64" | gunzip > case.feb
+          ls -la febio/bin case.feb
+      - name: Run FEBio shard
+        run: |
+          export LD_LIBRARY_PATH="$PWD/febio/lib"
+          start=$(date +%s)
+          set +e
+          ./febio/bin/febio4 -i case.feb > run_stdout.txt 2>&1
+          code=$?
+          set -e
+          end=$(date +%s)
+          echo "exit_code=$code elapsed_sec=$((end-start))" | tee timing.txt
+          tail -30 run_stdout.txt
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shard-${{ matrix.shard }}
-          path: out/
-          if-no-files-found: ignore
+          name: result-${{ matrix.case }}
+          path: |
+            case.log
+            run_stdout.txt
+            timing.txt
+          if-no-files-found: warn
+          retention-days: 14
