@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [pilot_E10_D572, pilot_E20_D572, pilot_E45_D572, mfine_mu025_D572]
+        case: [pilot_E12_D572, pilot_E15_D572, pilot_E17_D572, mfine_mu025_D572]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
@@ -24,17 +24,27 @@ jobs:
           chmod +x febio/bin/febio4
           LD_LIBRARY_PATH="$PWD/febio/lib" ldd febio/bin/febio4 || true
           base64 -d "cases/${{ matrix.case }}.feb.gz.b64" | gunzip > case.feb
+          if [ -f "cases/${{ matrix.case }}.dmp.gz.b64" ]; then
+            base64 -d "cases/${{ matrix.case }}.dmp.gz.b64" | gunzip > case.dmp
+            echo "restart dump decoded"
+          fi
           ls -la febio/bin case.feb
       - name: Run FEBio shard
         run: |
           export LD_LIBRARY_PATH="$PWD/febio/lib"
           start=$(date +%s)
           set +e
-          ./febio/bin/febio4 -i case.feb > run_stdout.txt 2>&1
+          if [ -f case.dmp ]; then
+            timeout --signal=TERM --kill-after=60s 19800s ./febio/bin/febio4 -r case.dmp -dump > run_stdout.txt 2>&1
+          else
+            timeout --signal=TERM --kill-after=60s 19800s ./febio/bin/febio4 -i case.feb -dump > run_stdout.txt 2>&1
+          fi
           code=$?
           set -e
           end=$(date +%s)
           echo "exit_code=$code elapsed_sec=$((end-start))" | tee timing.txt
+          grep -a "converged at time" run_stdout.txt | tail -3 || true
+          grep -a "NORMAL TERMINATION" run_stdout.txt || echo "no NORMAL termination"
           tail -30 run_stdout.txt
       - name: Upload results
         if: always()
@@ -45,5 +55,6 @@ jobs:
             case.log
             run_stdout.txt
             timing.txt
+            case.dmp
           if-no-files-found: warn
           retention-days: 14
