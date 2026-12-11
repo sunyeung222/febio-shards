@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [pilot_E15_D572, mfine_mu025_D572, pilot_E30_D48, pilot_E30_D65]
+        case: [pilot_E15_D572, mfine_mu025_D572, pilot_E30_D572, pilot_E30_D40]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
@@ -32,6 +32,7 @@ jobs:
             base64 -d "cases/${{ matrix.case }}.dmp.gz.b64" | gunzip > case.dmp
             echo "restart dump decoded"
           fi
+          if ls cases/${{ matrix.case }}.xplt.part.* >/dev/null 2>&1; then cat cases/${{ matrix.case }}.xplt.part.* | base64 -d | gunzip > case.xplt; echo "xplt decoded from parts"; ls -la case.xplt; fi
           ls -la febio/bin case.feb
       - name: Run FEBio shard
         run: |
@@ -39,7 +40,7 @@ jobs:
           start=$(date +%s)
           set +e
           if [ -f case.dmp ]; then
-            timeout --signal=TERM --kill-after=60s 19800s ./febio/bin/febio4 -r case.dmp -dump > run_stdout.txt 2>&1
+            timeout --signal=TERM --kill-after=60s 19800s ./febio/bin/febio4 -r case.dmp -dump -noappend > run_stdout.txt 2>&1
           else
             timeout --signal=TERM --kill-after=60s 19800s ./febio/bin/febio4 -i case.feb -dump > run_stdout.txt 2>&1
           fi
@@ -60,5 +61,6 @@ jobs:
             run_stdout.txt
             timing.txt
             case.dmp
+            case.xplt
           if-no-files-found: warn
           retention-days: 14
