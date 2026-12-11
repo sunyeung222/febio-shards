@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [pilot_E12_D572, pilot_E15_D572, pilot_E17_D572, mfine_mu025_D572]
+        case: [pilot_E15_D572, mfine_mu025_D572, pilot_E30_D48, pilot_E30_D65]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
@@ -24,7 +24,11 @@ jobs:
           chmod +x febio/bin/febio4
           LD_LIBRARY_PATH="$PWD/febio/lib" ldd febio/bin/febio4 || true
           base64 -d "cases/${{ matrix.case }}.feb.gz.b64" | gunzip > case.feb
-          if [ -f "cases/${{ matrix.case }}.dmp.gz.b64" ]; then
+          if ls cases/${{ matrix.case }}.dmp.part.* >/dev/null 2>&1; then
+            cat cases/${{ matrix.case }}.dmp.part.* | base64 -d | gunzip > case.dmp
+            echo "restart dump decoded from parts"
+            ls -la case.dmp
+          elif [ -f "cases/${{ matrix.case }}.dmp.gz.b64" ]; then
             base64 -d "cases/${{ matrix.case }}.dmp.gz.b64" | gunzip > case.dmp
             echo "restart dump decoded"
           fi
