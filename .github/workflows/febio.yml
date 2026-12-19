@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-                case: [pilot_E11p125_D572, pilot_E11p375_D572]
+        case: [geo001, geo002, geo003, geo004]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
