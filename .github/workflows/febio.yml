@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: ["val013", "val014", "val015", "val016"]
+        case: ["val017", "val018", "val019", "val020"]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
