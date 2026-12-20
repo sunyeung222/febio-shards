@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: ["geo085", "geo086", "geo087", "geo088"]
+        case: ["geo089", "geo090", "geo091", "geo092"]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
