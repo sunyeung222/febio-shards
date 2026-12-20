@@ -63,5 +63,4 @@ jobs:
             case.dmp
             case.xplt
           if-no-files-found: warn
-          retention-days: 14
-case: 
+          retention-days:  7
