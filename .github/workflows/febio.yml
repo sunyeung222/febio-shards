@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: ["val017", "val018", "val019", "val020"]
+        case: ["geo051", "geo053", "geo057"]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
@@ -64,3 +64,4 @@ jobs:
             case.xplt
           if-no-files-found: warn
           retention-days: 14
+case: 
