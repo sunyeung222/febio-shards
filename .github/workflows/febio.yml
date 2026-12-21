@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         case: [geo169, geo170, geo171, geo172, geo173]   
-        steps:
+      steps:
       - uses: actions/checkout@v4
       - name: Runner specs
         run: |
