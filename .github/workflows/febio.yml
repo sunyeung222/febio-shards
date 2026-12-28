@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: ["p64r_fu", "p64r_fv", "p64r_fw", "p64r_fx"]
+        case: ["p64r_fy", "p64r_fz", "p64r_ga", "p64r_gb"]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
