@@ -7,8 +7,8 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-        matrix:
-          case: ["p64r_mb", "p64r_mj", "p64r_nb", "p64r_nc", "p64r_nd", "p64r_ne", "p64r_nf", "p64r_ng", "p64r_nh", "p64r_ni"
+      matrix:
+      case: ["p64r_mb", "p64r_mj", "p64r_nb", "p64r_nc", "p64r_nd", "p64r_ne", "p64r_nf", "p64r_ng", "p64r_nh", "p64r_ni"
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
