@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: ["p64r_nr", "p64r_ns", "p64r_nt", "p64r_nu", "p64r_nv", "p64r_nw", "p64r_nx", "p64r_ny", "p64r_nz", "p64r_oa", "p64r_ob", "p64r_oc", "p64r_od", "p64r_oe", "p64r_of", "p64r_og"
+        case: ["p64r_nr", "p64r_ns", "p64r_nt", "p64r_nu", "p64r_nv", "p64r_nw", "p64r_nx", "p64r_ny", "p64r_nz", "p64r_oa", "p64r_ob", "p64r_oc", "p64r_od", "p64r_oe", "p64r_of", "p64r_og"]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
