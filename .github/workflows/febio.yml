@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: ["p64r_oz", "p64r_pa", "p64r_pb", "p64r_pc", "p64r_pd", "p64r_pe", "p64r_pf", "p64r_pg", "p64r_ph", "p64r_pi", "p64r_pj", "p64r_pk", "p64r_pl", "p64r_pm", "p64r_pn", "p64r_po", "p64r_pp", "p64r_pq"]
+        case: ["p64r_pr", "p64r_ps", "p64r_pt", "p64r_pu", "p64r_pv", "p64r_pw", "p64r_px", "p64r_py", "p64r_pz", "p64r_qa", "p64r_qb", "p64r_qc", "p64r_qd", "p64r_qe", "p64r_qf", "p64r_qg", "p64r_qh", "p64r_qi"]
     steps:
       - uses: actions/checkout@v4
       - name: Runner specs
